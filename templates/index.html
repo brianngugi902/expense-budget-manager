@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expense & Budget Manager</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:900px;margin:0 auto;padding:16px;background:#f4f6f8;color:#222}
+  h1{margin-top:0} .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+  .card,.box{background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 3px #0002;margin-bottom:14px}
+  .inc{color:#188038}.exp{color:#c5221f}
+  form.row{display:flex;flex-wrap:wrap;gap:8px}
+  input,select,button{padding:8px;border:1px solid #ccc;border-radius:6px;font-size:14px}
+  button{background:#1a73e8;color:#fff;border:0;cursor:pointer}
+  button.del{background:#c5221f;padding:4px 8px}
+  table{width:100%;border-collapse:collapse;font-size:14px} td,th{padding:6px;border-bottom:1px solid #eee;text-align:left}
+  .bar{background:#e0e0e0;border-radius:6px;height:10px;overflow:hidden}
+  .fill{background:#1a73e8;height:100%} .fill.over{background:#c5221f}
+  .flash{background:#e8f0fe;padding:8px;border-radius:6px;margin-bottom:10px}
+  .scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<h1>💰 Expense & Budget Manager</h1>
+
+{% with msgs = get_flashed_messages() %}
+  {% for m in msgs %}<div class="flash">{{ m }}</div>{% endfor %}
+{% endwith %}
+
+<form method="get" class="box row">
+  <label>Month: <input type="month" name="month" value="{{ month }}"></label>
+    <button>View</button>
+  <a href="{{ url_for('export', month=month) }}"><button type="button">Export CSV</button></a>
+</form>
+
+<div class="cards">
+  <div class="card"><small>Income</small><h2 class="inc">{{ "{:,.2f}".format(totals.income) }}</h2></div>
+  <div class="card"><small>Expenses</small><h2 class="exp">{{ "{:,.2f}".format(totals.expense) }}</h2></div>
+  <div class="card"><small>Balance</small><h2 class="{{ 'inc' if balance >= 0 else 'exp' }}">{{ "{:,.2f}".format(balance) }}</h2></div>
+</div>
+
+<div class="box">
+  <h3>Spending by category</h3>
+  {% if labels %}
+    <div style="max-width:320px;margin:auto"><canvas id="catChart"></canvas></div>
+  {% else %}<p>No expenses this month yet.</p>{% endif %}
+</div>
+<div class="box">
+  <h3>Add transaction</h3>
+  <form method="post" action="{{ url_for('add') }}" class="row">
+    <select name="type"><option value="expense">Expense</option><option value="income">Income</option></select>
+    <input name="category" placeholder="Category (e.g. Food)" required>
+    <input name="amount" type="number" step="0.01" min="0.01" placeholder="Amount" required>
+    <input name="description" placeholder="Description">
+    <input name="tx_date" type="date" value="{{ today }}" required>
+    <button>Add</button>
+  </form>
+</div>
+
+<div class="box">
+  <h3>Monthly budgets</h3>
+  <form method="post" action="{{ url_for('set_budget') }}" class="row">
+    <input name="category" placeholder="Category" required>
+    <input name="monthly_limit" type="number" step="0.01" min="0.01" placeholder="Limit" required>
+    <button>Set budget</button>
+  </form>
+  <br>
+  {% for b in budgets %}
+    <div>
+      <strong>{{ b.category }}</strong> — {{ "{:,.2f}".format(b.spent) }} / {{ "{:,.2f}".format(b.monthly_limit) }}
+      {% if b.over %}<span class="exp">⚠ over budget</span>{% endif %}
+      <div class="bar"><div class="fill {{ 'over' if b.over }}" style="width:{{ b.pct }}%"></div></div>
+    </div><br>
+  {% else %}<p>No budgets set yet.</p>{% endfor %}
+</div>
+
+<div class="box scroll">
+  <h3>Transactions</h3>
+  <table>
+    <tr><th>Date</th><th>Type</th><th>Category</th><th>Description</th><th>Amount</th><th></th></tr>
+    {% for t in txs %}
+    <tr>
+      <td>{{ t.tx_date }}</td>
+      <td class="{{ 'inc' if t.type=='income' else 'exp' }}">{{ t.type }}</td>
+      <td>{{ t.category }}</td><td>{{ t.description }}</td>
+      <td>{{ "{:,.2f}".format(t.amount) }}</td>
+      <td><form method="post" action="{{ url_for('delete', tx_id=t.id) }}"><button class="del">✕</button></form></td>
+    </tr>
+    {% else %}<tr><td colspan="6">No transactions this month.</td></tr>{% endfor %}
+  </table>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+  const labels = {{ labels|tojson }};
+  const values = {{ values|tojson }};
+  if (labels.length) {
+    new Chart(document.getElementById("catChart"), {
+      type: "doughnut",
+      data: { labels: labels, datasets: [{ data: values }] }
+    });
+  }
+</script>
+</body>
+</html>
