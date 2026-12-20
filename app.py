@@ -6,7 +6,7 @@ from flask import Flask, render_template, request, redirect, url_for, flash, Res
 
 app = Flask(__name__)
 app.secret_key = "change-this-secret"
-DB_FILE = "expenses.db"
+import os = "expenses.db"
 
 
 def get_conn():
