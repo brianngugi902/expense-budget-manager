@@ -68,14 +68,14 @@ def index():
                     GROUP BY b.category, b.monthly_limit
                     ORDER BY b.category""", (month,))
 
-    budgets = []
+       budgets = []
     for r in rows:
         b = dict(r)
         b["pct"] = min(100, round(b["spent"] / b["monthly_limit"] * 100))
         b["over"] = b["spent"] > b["monthly_limit"]
         budgets.append(b)
 
-        cats = query("""SELECT category, SUM(amount) AS total FROM transactions
+    cats = query("""SELECT category, SUM(amount) AS total FROM transactions
                     WHERE type='expense' AND strftime('%Y-%m', tx_date) = ?
                     GROUP BY category ORDER BY total DESC""", (month,))
     labels = [c["category"] for c in cats]
