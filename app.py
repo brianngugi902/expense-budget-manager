@@ -1,3 +1,4 @@
+import os
 import sqlite3
 import csv
 import io
@@ -6,7 +7,7 @@ from flask import Flask, render_template, request, redirect, url_for, flash, Res
 
 app = Flask(__name__)
 app.secret_key = "change-this-secret"
-import os = "expenses.db"
+DB_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "expenses.db")
 
 
 def get_conn():
