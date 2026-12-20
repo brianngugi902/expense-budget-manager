@@ -22,6 +22,7 @@
 </head>
 <body>
 <h1>💰 Expense & Budget Manager</h1>
+<p>Logged in as <b>{{ username }}</b> · <a href="{{ url_for('logout') }}">Log out</a></p>
 
 {% with msgs = get_flashed_messages() %}
   {% for m in msgs %}<div class="flash">{{ m }}</div>{% endfor %}

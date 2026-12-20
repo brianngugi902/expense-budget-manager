@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Register</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#f4f6f8;display:flex;justify-content:center;padding:40px 16px}
+  .box{background:#fff;padding:24px;border-radius:10px;box-shadow:0 1px 3px #0002;width:100%;max-width:360px}
+  input,button{width:100%;padding:10px;margin-top:10px;border:1px solid #ccc;border-radius:6px;font-size:14px;box-sizing:border-box}
+  button{background:#1a73e8;color:#fff;border:0;cursor:pointer}
+  .flash{background:#e8f0fe;padding:8px;border-radius:6px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="box">
+  <h2>💰 Create account</h2>
+  {% with msgs = get_flashed_messages() %}
+    {% for m in msgs %}<div class="flash">{{ m }}</div>{% endfor %}
+  {% endwith %}
+  <form method="post">
+    <input name="username" placeholder="Username" required autofocus>
+    <input name="password" type="password" placeholder="Password (min 6 characters)" required>
+    <input name="confirm" type="password" placeholder="Confirm password" required>
+    <button>Register</button>
+  </form>
+  <p>Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+</div>
+</body>
+</html>
