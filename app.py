@@ -68,7 +68,7 @@ def index():
                     GROUP BY b.category, b.monthly_limit
                     ORDER BY b.category""", (month,))
 
-       budgets = []
+    budgets = []
     for r in rows:
         b = dict(r)
         b["pct"] = min(100, round(b["spent"] / b["monthly_limit"] * 100))
@@ -131,6 +131,7 @@ def set_budget():
     flash("Budget saved.")
     return redirect(url_for("index"))
 
+
 @app.route("/export")
 def export():
     month = request.args.get("month", date.today().strftime("%Y-%m"))
@@ -144,6 +145,8 @@ def export():
         w.writerow([r["tx_date"], r["type"], r["category"], r["description"], r["amount"]])
     return Response(buf.getvalue(), mimetype="text/csv",
                     headers={"Content-Disposition": f"attachment; filename=transactions_{month}.csv"})
+
+
 init_db()
 
 if __name__ == "__main__":
